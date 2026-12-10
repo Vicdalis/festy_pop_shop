@@ -18,11 +18,18 @@ Estado actual: el listado ya trae todas las imágenes en cada producto. No cambi
 **Regla general: el backend filtra siempre por ID numérico, nunca por nombre.** Los nombres solo se muestran en la UI.
 
 ### URL (enlaces desde header, footer, home y banners hacia `/producto`)
-- Categoría/tipo: `/producto?tipo=<category.id>` (ej. `/producto?tipo=5`). Ids en `src/lib/products/mock-categories.ts`.
+- Categoría/tipo: los enlaces internos (cabecera, pie, inicio) van a la página de la categoría con `categoryPath(nombre)` (`src/lib/categories/service.ts`), p. ej. `/producto/globos` (ver «Páginas de categoría»). El nombre debe ser exactamente el de la base de datos (`mockCategories`, `product.category.name`). `/producto?tipo=<category.id>` (ej. `/producto?tipo=5`) sigue siendo válido para filtrar, pero no se usa en enlaces nuevos.
 - Temática/ocasión: `/producto?ocasion=<occasion.id>` (ej. `/producto?ocasion=2`). Ids en `src/lib/ocassions/mock-ocassions.ts`. Debe ser un entero positivo; si no, se ignora.
 - Los nombres de los parámetros son exactamente `tipo` y `ocasion` (en español, una sola "c" en ocasion). No usar `ocassion`, `category`, etc. en la URL.
-- Nunca poner el nombre en la URL (`?tipo=Globos`, `?ocasion=Navidad`): buscar el id en el mock/servicio y usarlo. Un nombre sin id no es aplicable.
+- Nunca poner el nombre en los parámetros (`?tipo=Globos`, `?ocasion=Navidad`): buscar el id en el mock/servicio y usarlo. Un nombre sin id no es aplicable. (El slug de `/producto/<slug>` no es un parámetro: se resuelve a id en el servidor.)
 - Las temáticas nunca van como ruta (`/2`); siempre `/producto?ocasion=<id>`.
+
+### Páginas de categoría (`/producto/<slug>`, SEO)
+- Cada categoría tiene una página propia, p. ej. `/producto/pinatas`, `/producto/hora-loca`. El slug sale del nombre con `categorySlug()` (`src/lib/categories/service.ts`: minúsculas, sin acentos ni ñ, espacios → `-`) y se resuelve contra `GET /category` en el servidor; al API se le sigue enviando el **id** (`category`), nunca el slug ni el nombre.
+- Comparte el segmento con el detalle de producto (`src/app/(public)/producto/[slug]/page.tsx`): si el segmento es numérico es un producto; si no, una categoría. Un slug sin categoría da 404; una variante del slug (`/producto/Piñatas`) redirige con 308 al canónico.
+- La página tiene un `<h1>` con el nombre de la categoría (prop `category` de `ProductsClient`), título/descripción/canonical propios y aparece en el sitemap. Admite `?ocasion=<id>`.
+- `/producto?tipo=<id>` sigue funcionando igual; su canonical apunta a `/producto/<slug>` cuando la categoría existe.
+- Si se renombra una categoría en la base de datos, cambia su slug (la URL anterior pasa a 404).
 
 ### Body del POST (`getProducts` en `src/lib/products/service.ts`, tipo `ProductFilters`)
 JSON con solo los filtros activos (omitir las claves sin filtro; nunca enviar "Todos"/null):
@@ -47,5 +54,5 @@ Cualquier enlace o filtro nuevo debe seguir estas reglas; si no hay un id dispon
 ## Entorno de desarrollo y rutas
 
 - **Se trabaja contra la API local** (`.env.dev`, `http://localhost:4500`). No tomar en cuenta lo que devuelve producción (`festypop-api.vercel.app`) ni la versión local para decidir correcciones: no ajustar el código para tolerar respuestas raras, vacías o incompletas de la API (stubs, `[]`, etc.). Si la API no se comporta como se espera, se avisa; el arreglo va en el backend.
-- **Rutas públicas en singular:** catálogo `/producto` y producto individual `/producto/<id>` (carpeta `src/app/(public)/producto/`). No usar `/productos`.
+- **Rutas públicas en singular:** catálogo `/producto`, página de categoría `/producto/<slug>` y producto individual `/producto/<id>` (carpeta `src/app/(public)/producto/`, segmento `[slug]`). No usar `/productos`.
 - **404:** `src/app/not-found.tsx` es la pantalla por defecto para rutas inexistentes y para `notFound()` (ej. producto que no existe).

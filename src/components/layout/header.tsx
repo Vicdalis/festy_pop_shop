@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { CONTACT } from '@/config/site';
 import { mockCategories } from '@/lib/products/mock-categories';
 import { mockOcassions } from '@/lib/ocassions/mock-ocassions';
+import { categoryPath } from '@/lib/categories/service';
 
 const NAV_LINKS = [
     { to: '/', label: 'Inicio' },
@@ -15,7 +16,7 @@ const NAV_LINKS = [
         to: '/producto?tipo=',
         label: 'Categorías',
         subItems: mockCategories.map((category) => ({
-            to: `/producto?tipo=${category.id}`,
+            to: categoryPath(category.name),
             label: category.name,
         })),
     },

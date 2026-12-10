@@ -7,13 +7,11 @@ import Image from 'next/image';
 import PaintDropSeparator from "../ui/separators.tsx/paint-drop-separator";
 import { CONTACT } from '@/config/site';
 import { mockOcassions } from "@/lib/ocassions/mock-ocassions";
-import { mockCategories } from "@/lib/products/mock-categories";
-
-const GLOBOS_CATEGORY_ID = mockCategories.find((category) => category.name === "Globos")?.id;
+import { categoryPath } from "@/lib/categories/service";
 
 const NAV_LINKS = [
     { to: "/", label: "Inicio" },
-    { to: `/producto?tipo=${GLOBOS_CATEGORY_ID}`, label: "Globos" },
+    { to: categoryPath("Globos"), label: "Globos" },
     { to: "/producto", label: "Catálogo" },
     { to: "/contacto", label: "Contacto" },
 ];

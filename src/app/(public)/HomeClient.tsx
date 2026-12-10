@@ -11,12 +11,12 @@ import Title from "@/components/ui/title";
 import Image from 'next/image';
 import PetBanner from "@/components/banners/pet-banner";
 import ProductBannerComponent from "@/components/banners/product-banner";
+import { categoryPath } from "@/lib/categories/service";
 import AnimatedPaintDropSeparator from "@/components/ui/separators.tsx/paint-drop-animated-separator";
 import ProductSlider from "@/components/ui/slider";
 import { CONTACT } from "@/config/site";
 import Subtitle from "@/components/ui/subtitle";
 import ProductCard from "@/components/products/product-card";
-import { mockCategories } from "@/lib/products/mock-categories";
 import { mockOcassions } from "@/lib/ocassions/mock-ocassions";
 import { useProducts, type InitialProducts } from "@/store/hooks/use-products";
 
@@ -433,7 +433,6 @@ export default function HomeClient({ initialProducts }: HomeClientProps) {
                   const hasGeneralCharacter = characterNames.includes('General');
                   const primaryCategory = categoryNames[0] ?? 'Sin categoria';
                   const primaryCharacter = characterNames[0] ?? 'Destacado';
-                  const matchedCategory = mockCategories.find((category) => category.name === primaryCategory);
 
                   return (
                     <ProductCard
@@ -456,7 +455,7 @@ export default function HomeClient({ initialProducts }: HomeClientProps) {
                       badgeColor={hasGeneralCharacter ? '#8a3dc1' : '#e7467d'}
                       metaChip={product.colors.length > 0 ? `${product.colors.length} colores` :  (product.is_personalized ? 'Pedido Personalizado' : '')}
                       colorDisplay="swatches"
-                      viewHref={`/producto?tipo=${encodeURIComponent(String(matchedCategory?.id ?? primaryCategory))}`}
+                      viewHref={product.category ? categoryPath(product.category.name) : '/producto'}
                       viewLabel="Filtrar"
                       sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                     />

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getProducts } from '@/lib/products/service';
+import { categorySlug, getCategoriesForServer } from '@/lib/categories/service';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
@@ -27,6 +28,16 @@ async function getAllProductIds(): Promise<number[]> {
     return [...ids];
 }
 
+// Paginas de categoria (/producto/<slug>); si la API falla se omiten
+async function getCategorySlugs(): Promise<string[]> {
+    try {
+        return (await getCategoriesForServer()).map((category) => categorySlug(category.name));
+    } catch (error) {
+        console.error('Unable to fetch categories for the sitemap.', error);
+        return [];
+    }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!siteUrl) {
         return [];
@@ -48,5 +59,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.6,
     }));
 
-    return [...staticEntries, ...productEntries];
+    const categoryEntries: MetadataRoute.Sitemap = (await getCategorySlugs()).map((slug) => ({
+        url: `${siteUrl}/producto/${slug}`,
+        lastModified: new Date(),
+        changeFrequency: 'weekly',
+        priority: 0.7,
+    }));
+
+    return [...staticEntries, ...categoryEntries, ...productEntries];
 }

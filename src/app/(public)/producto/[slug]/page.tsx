@@ -1,21 +1,57 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import ProductDetail from '@/components/products/product-detail';
 import ProductJsonLd from '@/components/seo/product-json-ld';
 import { getProductById } from '@/lib/products/service';
+import { categorySlug, getCategoryBySlug, type CatalogCategory } from '@/lib/categories/service';
+import ProductsClient from '../ProductsClient';
+import { firstValue, getInitialProducts, toPositiveId } from '../initial-products';
 
+// Un mismo segmento sirve dos paginas (Next no admite [id] y [categoria] como hermanos):
+// - /producto/<id numerico>: detalle del producto
+// - /producto/<slug de categoria>: catalogo filtrado por esa categoria (ej. /producto/pinatas)
 type PageProps = {
-    params: Promise<{ id: string }>;
+    params: Promise<{ slug: string }>;
+    searchParams: Promise<{ ocasion?: string | string[] }>;
 };
 
 const getProduct = cache(getProductById);
 
+function isProductId(slug: string) {
+    return /^\d+$/.test(slug);
+}
+
+// Acepta variantes del slug (/producto/Piñatas, /producto/hora%20loca): las normaliza antes de buscar
+function normalizeSlug(slug: string) {
+    try {
+        return categorySlug(decodeURIComponent(slug));
+    } catch {
+        return categorySlug(slug);
+    }
+}
+
+// Categoria del slug; si no existe, 404. Si la URL no usa el slug canonico, redirige (308) a el.
+async function resolveCategory(slug: string): Promise<CatalogCategory> {
+    const normalized = normalizeSlug(slug);
+    const category = normalized ? await getCategoryBySlug(normalized) : null;
+
+    if (!category) notFound();
+    if (normalized !== slug) permanentRedirect(`/producto/${normalized}`);
+
+    return category;
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-    const { id } = await params;
-    const productId = Number(id);
+    const { slug } = await params;
+
+    if (!isProductId(slug)) {
+        return getCategoryMetadata(slug);
+    }
+
+    const productId = Number(slug);
 
     if (!Number.isInteger(productId) || productId <= 0) {
         return {};
@@ -50,10 +86,51 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
 }
 
-export default async function ProductPage({ params }: PageProps) {
-    const { id } = await params;
-    const productId = Number(id);
+async function getCategoryMetadata(slug: string): Promise<Metadata> {
+    const category = await getCategoryBySlug(normalizeSlug(slug));
 
+    if (!category) {
+        return {};
+    }
+
+    const path = `/producto/${categorySlug(category.name)}`;
+    const title = `${category.name} para fiestas en Caracas`;
+    const description = `Catálogo de ${category.name.toLowerCase()} de FestyPOP para cumpleaños, baby showers y todas tus celebraciones en Caracas. Cotiza tu pedido por WhatsApp.`;
+
+    return {
+        title,
+        description,
+        alternates: { canonical: path },
+        openGraph: { title, description, url: path },
+        twitter: { card: 'summary_large_image', title, description },
+    };
+}
+
+export default async function Page({ params, searchParams }: PageProps) {
+    const { slug } = await params;
+
+    if (!isProductId(slug)) {
+        return <CategoryPage slug={slug} ocasion={firstValue((await searchParams).ocasion)} />;
+    }
+
+    return <ProductPage productId={Number(slug)} />;
+}
+
+async function CategoryPage({ slug, ocasion }: { slug: string; ocasion: string }) {
+    const category = await resolveCategory(slug);
+    const initialProducts = await getInitialProducts(category.id, toPositiveId(ocasion));
+
+    return (
+        <ProductsClient
+            tipo={String(category.id)}
+            ocasion={ocasion}
+            initialProducts={initialProducts}
+            category={category}
+        />
+    );
+}
+
+async function ProductPage({ productId }: { productId: number }) {
     if (!Number.isInteger(productId) || productId <= 0) {
         notFound();
     }

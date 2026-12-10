@@ -70,11 +70,15 @@ type ProductsClientProps = {
     tipo: string;
     ocasion: string;
     initialProducts: InitialProducts | null;
+    // Pagina de categoria (/producto/<slug>): la categoria resuelta en el servidor. Da el h1 y
+    // evita el salto automatico al listado para que el titulo quede a la vista.
+    category?: CatalogCategory;
 };
 
-export default function ProductsClient({ tipo, ocasion, initialProducts }: ProductsClientProps) {
-    // Categorias y tematicas completas desde GET /category y GET /occasion
-    const [catalogCategories, setCatalogCategories] = useState<CatalogCategory[]>([]);
+export default function ProductsClient({ tipo, ocasion, initialProducts, category }: ProductsClientProps) {
+    // Categorias y tematicas completas desde GET /category y GET /occasion. En la pagina de categoria
+    // se arranca con la ya resuelta, asi el filtro muestra su nombre desde el primer render.
+    const [catalogCategories, setCatalogCategories] = useState<CatalogCategory[]>(category ? [category] : []);
     const [catalogOccasions, setCatalogOccasions] = useState<Ocassion[]>([]);
     const catalogSectionRef = useRef<HTMLElement | null>(null);
     const requestedTypeParam = tipo;
@@ -91,7 +95,7 @@ export default function ProductsClient({ tipo, ocasion, initialProducts }: Produ
     const requestedTypeLabel = matchedCategoryFromId?.name ?? requestedTypeParam;
     const hasTypeFilterFromUrl = requestedTypeParam.length > 0;
     const hasOccasionFilterFromUrl = requestedOccasionId !== null;
-    const shouldAutoScrollToCatalog = hasTypeFilterFromUrl || hasOccasionFilterFromUrl;
+    const shouldAutoScrollToCatalog = !category && (hasTypeFilterFromUrl || hasOccasionFilterFromUrl);
     const [selectedColor, setSelectedColor] = useState('Todos');
     const [selectedCharacter, setSelectedCharacter] = useState('Todos');
     const [onlyPersonalized, setOnlyPersonalized] = useState(false);
@@ -414,14 +418,29 @@ export default function ProductsClient({ tipo, ocasion, initialProducts }: Produ
                                 <Sparkles className="h-4 w-4" />
                                 Realizamos pedidos personalizados
                             </span>
-                            <h1 className="max-w-3xl text-4xl font-bold leading-tight text-[#4b2737] md:text-6xl">
-                                Encuentra <span className="text-[#e7467d]">piñatas</span> y
-                                {' '}
-                                <span className="text-[#fe9a4e]">artículos para fiestas</span>
-                            </h1>
-                            <p className="mt-5 max-w-2xl text-base leading-7 text-[#6b4b56] md:text-lg">
-                                Piñatería en Caracas para tus fiestas especiales. Inspírate para realizar un pedido enfocado en ti
-                            </p>
+                            {category ? (
+                                <>
+                                    <h1 className="max-w-3xl text-4xl font-bold leading-tight text-[#4b2737] md:text-6xl">
+                                        <span className="text-[#e7467d]">{category.name}</span>
+                                        {' '}
+                                        <span className="text-[#fe9a4e]">para fiestas</span>
+                                    </h1>
+                                    <p className="mt-5 max-w-2xl text-base leading-7 text-[#6b4b56] md:text-lg">
+                                        Descubre nuestro catálogo de {category.name.toLowerCase()} en nuestra piñatería en Caracas. Inspírate para realizar un pedido enfocado en ti
+                                    </p>
+                                </>
+                            ) : (
+                                <>
+                                    <h1 className="max-w-3xl text-4xl font-bold leading-tight text-[#4b2737] md:text-6xl">
+                                        Encuentra <span className="text-[#e7467d]">piñatas</span> y
+                                        {' '}
+                                        <span className="text-[#fe9a4e]">artículos para fiestas</span>
+                                    </h1>
+                                    <p className="mt-5 max-w-2xl text-base leading-7 text-[#6b4b56] md:text-lg">
+                                        Piñatería en Caracas para tus fiestas especiales. Inspírate para realizar un pedido enfocado en ti
+                                    </p>
+                                </>
+                            )}
                         </div>
 
                         <motion.div
