@@ -78,7 +78,8 @@ export default function Header() {
                         src="/brand/logo_fiesta3.png"
                         alt="Marca VVVS"
                         width={148}
-                        height={40}
+                        height={43}
+                        loading="eager"
                         className="h-auto w-[132px] object-contain md:w-[148px]"
                     />
                 </Link>

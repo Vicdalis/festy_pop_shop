@@ -279,6 +279,7 @@ export default function HomeClient({ initialProducts }: HomeClientProps) {
                   <Image
                     src="/shop/Tienda.jpg"
                     alt="Piñatería FestyPOP en La Hoyada, Caracas"
+                    loading="eager"
                     fill
                     className="object-cover opacity-90"
                     sizes="380px"

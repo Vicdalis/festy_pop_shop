@@ -34,7 +34,7 @@ export default function Footer() {
                                     src="/brand/logo_fiesta3.png"
                                     alt="Marca VVVS"
                                     width={160}
-                                    height={40}
+                                    height={47}
                                     className="object-contain"
                                 />
                             </Link>
