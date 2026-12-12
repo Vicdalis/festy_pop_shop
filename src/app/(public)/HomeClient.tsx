@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import Button from "@/components/ui/button";
-import { OCCASIONS, OCCASION_COLORS } from "@/components/lib/data";
+import { OCCASIONS, OCCASION_ART } from "@/components/lib/data";
 import ContactUsBanner from "@/components/banners/contactus-banner";
 import Title from "@/components/ui/title";
 import Image from 'next/image';
@@ -384,8 +384,16 @@ export default function HomeClient({ initialProducts }: HomeClientProps) {
               <Link key={occasion} href={`/producto?ocasion=${mockOcassions.find((item) => item.name === occasion)?.id ?? ''}`}>
                 <motion.div
                   whileHover={{ scale: 1.05, y: -4 }}
-                  className={`flex flex-col items-center justify-start gap-6 p-6 rounded-2xl md:bg-size-[250px] ${OCCASION_COLORS[occasion as keyof typeof OCCASION_COLORS]} border border-transparent hover:border-primary/50 hover:shadow-lg transition-shadow cursor-pointer h-94`}
+                  className={`flex flex-col items-center justify-start gap-6 p-6 rounded-2xl relative isolate overflow-hidden ${OCCASION_ART[occasion].color} border border-transparent hover:border-primary/50 hover:shadow-lg transition-shadow cursor-pointer h-94`}
                 >
+                  <Image
+                    src={OCCASION_ART[occasion].src}
+                    alt=""
+                    width={512}
+                    height={512}
+                    unoptimized
+                    className={"absolute bottom-0 left-1/2 -z-10 h-auto max-w-full -translate-x-1/2 md:w-[250px] " + OCCASION_ART[occasion].width}
+                  />
                   <span className="font-semibold text-shadow-xs text-subtitles bold text-white uppercase bold">{occasion}</span>
                 </motion.div>
               </Link>

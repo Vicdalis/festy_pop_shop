@@ -31,6 +31,13 @@ Estado actual: el listado ya trae todas las imágenes en cada producto. No cambi
 - `/producto?tipo=<id>` sigue funcionando igual; su canonical apunta a `/producto/<slug>` cuando la categoría existe.
 - Si se renombra una categoría en la base de datos, cambia su slug (la URL anterior pasa a 404).
 
+### Rastreo del catálogo (SEO)
+Google solo sigue `<a href>`; todo lo que lleve a otra URL debe ser un enlace real, aunque con JavaScript se intercepte:
+- **Tarjeta de producto** (`product-card.tsx`): imagen y nombre son `<a href="/producto/<id>">` (no `<Link>`, para no precargar cada producto). Un clic normal abre el popup y hace `pushState` a `/producto/<id>`; cerrar (X, Escape, fondo) vuelve con `history.back()`, y el botón «atrás» lo cierra. Ctrl/Cmd/clic central abren la página completa.
+- **Filtro «Tipo de producto»**: cada opción es `<Link href="/producto/<slug>">` (`scroll={false}`, conserva `?ocasion=`). Las categorías se traen en el servidor (prop `categories`) para que los enlaces estén en el HTML inicial. Color, personaje, personalizados y búsqueda siguen siendo estado local (no se indexan combinaciones).
+- **Paginación**: `?pagina=<n>` en `/producto` y `/producto/<slug>`. El servidor sirve esa página (título «- Página n», canonical propio; página sin productos → 404). «Mostrar más» es `<a href="…?pagina=n+1">` que con JavaScript agrega productos sin navegar; desde la página n>1 aparece «Ver productos anteriores». `useProducts` arranca en la página servida (`InitialProducts.page`).
+- **Detalle de producto**: migas de pan Inicio › Catálogo › Categoría › Producto (`components/seo/breadcrumbs.tsx`, con JSON-LD `BreadcrumbList`).
+
 ### Body del POST (`getProducts` en `src/lib/products/service.ts`, tipo `ProductFilters`)
 JSON con solo los filtros activos (omitir las claves sin filtro; nunca enviar "Todos"/null):
 

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { Images, X } from 'lucide-react';
@@ -53,6 +53,9 @@ export default function ProductCard({
     const [isQuoted, setIsQuoted] = useState(false);
     const [isGalleryOpen, setIsGalleryOpen] = useState(false);
     const [isMounted, setIsMounted] = useState(false);
+    // true mientras el popup tiene su propia entrada en el historial (/producto/<id>)
+    const hasPushedUrl = useRef(false);
+    const productPath = `/producto/${product.id}`;
 
     const resolvedQuoteHref =
         quoteHref
@@ -94,20 +97,55 @@ export default function ProductCard({
 
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
-                setIsGalleryOpen(false);
+                closeGallery();
             }
         };
 
+        // Boton "atras" del navegador con el popup abierto: la URL ya volvio al listado, solo se cierra
+        const handlePopState = () => {
+            hasPushedUrl.current = false;
+            setIsGalleryOpen(false);
+        };
+
         window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('popstate', handlePopState);
 
         return () => {
             document.body.style.overflow = previousOverflow;
             window.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('popstate', handlePopState);
         };
     }, [isGalleryOpen]);
 
+    // El popup muestra la URL del producto (/producto/<id>) para compartirla o recargar en la pagina completa
     const openGallery = () => {
         setIsGalleryOpen(true);
+
+        if (window.location.pathname !== productPath) {
+            window.history.pushState(null, '', productPath);
+            hasPushedUrl.current = true;
+        }
+    };
+
+    // Al cerrar se vuelve a la URL del listado (con sus filtros)
+    function closeGallery() {
+        setIsGalleryOpen(false);
+
+        if (hasPushedUrl.current) {
+            hasPushedUrl.current = false;
+            window.history.back();
+        }
+    }
+
+    // Enlaces reales a /producto/<id> para que Google rastree cada producto. Un clic normal abre el popup;
+    // Ctrl/Cmd/Shift/clic central siguen el enlace (pestana nueva o pagina completa).
+    const handleProductLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        event.preventDefault();
+        openGallery();
     };
 
     const renderColorMeta = () => {
@@ -152,11 +190,11 @@ export default function ProductCard({
             className="group flex flex-col h-full overflow-hidden rounded-2xl md:rounded-[28px] border border-white/70 bg-white shadow-[0_18px_45px_rgba(38,16,51,0.10)] transition-all duration-300 hover:shadow-[0_24px_55px_rgba(38,16,51,0.16)]"
         >
             <div className="relative aspect-[0.95/1] overflow-hidden rounded-b-[24px] bg-[linear-gradient(180deg,#fff7ed_0%,#ffe7f0_100%)]">
-                <button
-                    type="button"
-                    onClick={openGallery}
+                <a
+                    href={productPath}
+                    onClick={handleProductLinkClick}
                     className="absolute inset-0 block cursor-zoom-in"
-                    aria-label={`Ver imagen ampliada de ${product.name}`}
+                    aria-label={`Ver detalle de ${product.name}`}
                 >
                     {product.image?.trim() !== '' && product.image?.length > 0 ? (
                         <Image
@@ -167,7 +205,7 @@ export default function ProductCard({
                             sizes={sizes}
                         />
                     ) : null}
-                </button>
+                </a>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#261033]/55 via-[#261033]/15 to-transparent" />
                 <span
                     className="absolute left-2 top-2 md:left-4 md:top-4 rounded-full px-2 md:px-3 py-0.5 md:py-1 text-[0.58rem] md:text-[0.68rem] font-black uppercase tracking-[0.05em] text-white shadow-[0_8px_18px_rgba(38,16,51,0.18)]"
@@ -185,12 +223,20 @@ export default function ProductCard({
             <div className="flex flex-col space-y-3 md:space-y-4 p-3 md:p-5 flex-1">
                 <div className="space-y-2">
                     <p className="text-[0.72rem] font-black uppercase tracking-[0.12em] text-[#8a3dc1]">
-                        <a href={viewHref}>
-                            {product.category}
-                        </a>
+                        {viewHref ? (
+                            <Link href={viewHref} prefetch={false} className="transition-colors hover:text-[#e7467d]">
+                                {product.category}
+                            </Link>
+                        ) : product.category}
                     </p>
                     <h3 className="min-h-[2.5rem] md:min-h-[3.25rem] font-display text-[0.85rem] md:text-[1rem] font-black leading-5 text-[#261033]">
-                        {product.name}
+                        <a
+                            href={productPath}
+                            onClick={handleProductLinkClick}
+                            className="transition-colors hover:text-[#8a3dc1]"
+                        >
+                            {product.name}
+                        </a>
                     </h3>
                     <p className="mt-1 hidden text-sm text-[#6b6b6b] md:block">{product.description ? (product.description.length > 100 ? `${product.description.slice(0, 100).trim()}…` : product.description) : ''}</p>
                 </div>
@@ -242,7 +288,7 @@ export default function ProductCard({
             {isMounted && isGalleryOpen && createPortal(
                 <div
                     className="fixed inset-0 z-[300] flex items-center justify-center bg-[#1a0b2e]/70 p-3 backdrop-blur-sm md:p-6"
-                    onClick={() => setIsGalleryOpen(false)}
+                    onClick={closeGallery}
                 >
                     <div
                         role="dialog"
@@ -253,7 +299,7 @@ export default function ProductCard({
                     >
                         <button
                             type="button"
-                            onClick={() => setIsGalleryOpen(false)}
+                            onClick={closeGallery}
                             className="absolute right-3 top-3 z-30 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-[#261033] shadow-[0_8px_24px_rgba(38,16,51,0.18)] transition hover:scale-105 md:right-5 md:top-5 md:h-12 md:w-12"
                             aria-label={`Cerrar detalle de ${product.name}`}
                         >

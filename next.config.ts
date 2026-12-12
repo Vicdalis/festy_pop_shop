@@ -15,11 +15,11 @@ function getApiOrigin() {
 // ademas usa eval. Los enlaces a WhatsApp/redes son navegacion, no los limita la CSP.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com${isDev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://oxgbvjgfnomvclsrtoma.supabase.co",
-  `connect-src 'self' ${getApiOrigin()} https://vitals.vercel-insights.com https://va.vercel-scripts.com`.trim(),
+  "img-src 'self' data: blob: https://oxgbvjgfnomvclsrtoma.supabase.co https://www.googletagmanager.com https://*.google-analytics.com",
+  `connect-src 'self' ${getApiOrigin()} https://vitals.vercel-insights.com https://va.vercel-scripts.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com`.trim(),
   "frame-src https://www.google.com",
   "frame-ancestors 'none'",
   "object-src 'none'",

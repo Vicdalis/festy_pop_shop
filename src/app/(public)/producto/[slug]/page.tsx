@@ -1,21 +1,29 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { ChevronLeft } from 'lucide-react';
 import ProductDetail from '@/components/products/product-detail';
 import ProductJsonLd from '@/components/seo/product-json-ld';
+import Breadcrumbs from '@/components/seo/breadcrumbs';
 import { getProductById } from '@/lib/products/service';
-import { categorySlug, getCategoryBySlug, type CatalogCategory } from '@/lib/categories/service';
+import { categoryPath, categorySlug, getCategoryBySlug, type CatalogCategory } from '@/lib/categories/service';
 import ProductsClient from '../ProductsClient';
-import { firstValue, getInitialProducts, toPositiveId } from '../initial-products';
+import {
+    firstValue,
+    getFilterCategories,
+    getInitialProducts,
+    isEmptyExtraPage,
+    pageTitle,
+    toPageNumber,
+    toPositiveId,
+    withPage,
+} from '../initial-products';
 
 // Un mismo segmento sirve dos paginas (Next no admite [id] y [categoria] como hermanos):
 // - /producto/<id numerico>: detalle del producto
 // - /producto/<slug de categoria>: catalogo filtrado por esa categoria (ej. /producto/pinatas)
 type PageProps = {
     params: Promise<{ slug: string }>;
-    searchParams: Promise<{ ocasion?: string | string[] }>;
+    searchParams: Promise<{ ocasion?: string | string[]; pagina?: string | string[] }>;
 };
 
 const getProduct = cache(getProductById);
@@ -33,22 +41,23 @@ function normalizeSlug(slug: string) {
     }
 }
 
-// Categoria del slug; si no existe, 404. Si la URL no usa el slug canonico, redirige (308) a el.
-async function resolveCategory(slug: string): Promise<CatalogCategory> {
+// Categoria del slug; si no existe, 404. Si la URL no usa el slug canonico, redirige (308) a el
+// conservando ?ocasion= y ?pagina=.
+async function resolveCategory(slug: string, query: string): Promise<CatalogCategory> {
     const normalized = normalizeSlug(slug);
     const category = normalized ? await getCategoryBySlug(normalized) : null;
 
     if (!category) notFound();
-    if (normalized !== slug) permanentRedirect(`/producto/${normalized}`);
+    if (normalized !== slug) permanentRedirect(`/producto/${normalized}${query ? `?${query}` : ''}`);
 
     return category;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
     const { slug } = await params;
 
     if (!isProductId(slug)) {
-        return getCategoryMetadata(slug);
+        return getCategoryMetadata(slug, toPageNumber(firstValue((await searchParams).pagina)));
     }
 
     const productId = Number(slug);
@@ -86,15 +95,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
 }
 
-async function getCategoryMetadata(slug: string): Promise<Metadata> {
+async function getCategoryMetadata(slug: string, page: number): Promise<Metadata> {
     const category = await getCategoryBySlug(normalizeSlug(slug));
 
     if (!category) {
         return {};
     }
 
-    const path = `/producto/${categorySlug(category.name)}`;
-    const title = `${category.name} para fiestas en Caracas`;
+    const path = withPage(`/producto/${categorySlug(category.name)}`, page);
+    const title = pageTitle(`${category.name} para fiestas en Caracas`, page);
     const description = `Catálogo de ${category.name.toLowerCase()} de FestyPOP para cumpleaños, baby showers y todas tus celebraciones en Caracas. Cotiza tu pedido por WhatsApp.`;
 
     return {
@@ -110,22 +119,39 @@ export default async function Page({ params, searchParams }: PageProps) {
     const { slug } = await params;
 
     if (!isProductId(slug)) {
-        return <CategoryPage slug={slug} ocasion={firstValue((await searchParams).ocasion)} />;
+        const query = await searchParams;
+        const ocasion = firstValue(query.ocasion);
+        const page = toPageNumber(firstValue(query.pagina));
+        const forwarded = new URLSearchParams({
+            ...(ocasion ? { ocasion } : {}),
+            ...(page > 1 ? { pagina: String(page) } : {}),
+        }).toString();
+
+        return <CategoryPage slug={slug} ocasion={ocasion} page={page} query={forwarded} />;
     }
 
     return <ProductPage productId={Number(slug)} />;
 }
 
-async function CategoryPage({ slug, ocasion }: { slug: string; ocasion: string }) {
-    const category = await resolveCategory(slug);
-    const initialProducts = await getInitialProducts(category.id, toPositiveId(ocasion));
+type CategoryPageProps = { slug: string; ocasion: string; page: number; query: string };
+
+async function CategoryPage({ slug, ocasion, page, query }: CategoryPageProps) {
+    const category = await resolveCategory(slug, query);
+    const [initialProducts, categories] = await Promise.all([
+        getInitialProducts(category.id, toPositiveId(ocasion), page),
+        getFilterCategories(),
+    ]);
+
+    if (isEmptyExtraPage(initialProducts)) notFound();
 
     return (
         <ProductsClient
             tipo={String(category.id)}
             ocasion={ocasion}
+            page={initialProducts ? page : 1}
             initialProducts={initialProducts}
             category={category}
+            categories={categories}
         />
     );
 }
@@ -149,13 +175,15 @@ async function ProductPage({ productId }: { productId: number }) {
     return (
         <section className="container-custom mx-auto max-w-7xl px-4 py-8 md:px-5 md:py-12">
             <ProductJsonLd product={product} />
-            <Link
-                href="/producto"
-                className="mb-4 inline-flex items-center gap-1 text-sm font-bold text-[#8a3dc1] transition-colors hover:text-[#e7467d]"
-            >
-                <ChevronLeft className="h-4 w-4" />
-                Volver al catálogo
-            </Link>
+            {/* Inicio > Catalogo > Categoria > Producto: enlaza el producto con su pagina de categoria */}
+            <Breadcrumbs
+                items={[
+                    { name: 'Inicio', href: '/' },
+                    { name: 'Catálogo', href: '/producto' },
+                    ...(product.category ? [{ name: product.category.name, href: categoryPath(product.category.name) }] : []),
+                    { name: product.name },
+                ]}
+            />
 
             <div className="flex w-full flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_18px_45px_rgba(38,16,51,0.10)] md:h-[80vh] md:max-h-[860px]">
                 <ProductDetail

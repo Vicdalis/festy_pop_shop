@@ -26,16 +26,9 @@ export const BALLOON_TYPES = [
     { name: "Confetti Balloons", description: "Filled with sparkle and fun", icon: "🎊", color: "party-orange" },
 ];
 
-// Pastel background colors for occasion cards (arbitrary Tailwind/bg values)
-    /* Cumpleaños: 'bg-[#99D92B]',
-    'Baby Shower': 'bg-[#36B5EB]',
-    Navidad: 'bg-[#ff0034]',
-    Halloween: 'bg-[#FF7033]'
-
-    */
-export const OCCASION_COLORS: Record<string, string> = {
-    Cumpleaños: 'bg-[#99D92B] bg-[url(/shop/cumpleanos.png)]  bg-no-repeat bg-bottom bg-size-[250px] ',
-    'Baby Shower': 'bg-[#36B5EB] bg-[url(/shop/ducha-de-bebe.png)] bg-no-repeat bg-bottom bg-size-[200px]',
-    Navidad: 'bg-[#ff0034] bg-[url(/shop/monigote-de-nieve.png)] bg-no-repeat bg-bottom bg-size-[250px]',
-    Halloween: 'bg-[#FF7033] bg-[url(/shop/calabaza.png)] bg-no-repeat bg-bottom bg-size-[220px]',
+export const OCCASION_ART: Record<string, { color: string; src: string; width: string }> = {
+    Cumpleaños: { color: 'bg-[#99D92B]', src: '/shop/cumpleanos.png', width: 'w-[250px]' },
+    'Baby Shower': { color: 'bg-[#36B5EB]', src: '/shop/ducha-de-bebe.png', width: 'w-[200px]' },
+    Navidad: { color: 'bg-[#ff0034]', src: '/shop/monigote-de-nieve.png', width: 'w-[250px]' },
+    Halloween: { color: 'bg-[#FF7033]', src: '/shop/calabaza.png', width: 'w-[220px]' },
 };

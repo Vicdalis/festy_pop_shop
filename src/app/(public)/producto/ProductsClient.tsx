@@ -1,17 +1,19 @@
 'use client';
 
 import Image from 'next/image';
+import Link, { useLinkStatus } from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Brush, Cake, ChevronDown, Filter, Palette, Search, Sparkles, Star, Tag, X } from 'lucide-react';
 import Title from '@/components/ui/title';
 import ProductCard from '@/components/products/product-card';
-import { getCategories, type CatalogCategory } from '@/lib/categories/service';
+import { categoryPath, getCategories, type CatalogCategory } from '@/lib/categories/service';
 import { getOccasions } from '@/lib/ocassions/service';
 import type { Ocassion } from '@/types/ocassion';
 import { useProducts, type InitialProducts } from '@/store/hooks/use-products';
 import { getColors, type CatalogColor } from '@/lib/colors/service';
-import { PRODUCTS_PER_PAGE } from './constants';
+import { PRODUCTS_PER_PAGE, withPage } from './constants';
 
 const SEARCH_DEBOUNCE_MS = 500;
 
@@ -65,6 +67,12 @@ function extractObjectNames(items?: { name: string } | null) {
     return items ? [items.name] : [];
 }
 
+// Contenido de un enlace de categoria: se atenua mientras carga la pagina de la categoria
+function CategoryLinkLabel({ label }: { label: string }) {
+    const { pending } = useLinkStatus();
+    return <span className={pending ? 'animate-pulse opacity-60' : undefined}>{label}</span>;
+}
+
 type ProductsClientProps = {
     // Valores crudos de ?tipo= y ?ocasion= (los lee la pagina de servidor)
     tipo: string;
@@ -73,12 +81,20 @@ type ProductsClientProps = {
     // Pagina de categoria (/producto/<slug>): la categoria resuelta en el servidor. Da el h1 y
     // evita el salto automatico al listado para que el titulo quede a la vista.
     category?: CatalogCategory;
+    // Categorias activas traidas en el servidor: los enlaces del filtro "Tipo de producto" van en el
+    // HTML inicial para que Google llegue a cada /producto/<slug>. Si vienen vacias se piden en el cliente.
+    categories: CatalogCategory[];
+    // Pagina servida (?pagina=); "Mostrar mas" sigue desde ella
+    page: number;
 };
 
-export default function ProductsClient({ tipo, ocasion, initialProducts, category }: ProductsClientProps) {
+export default function ProductsClient({ tipo, ocasion, initialProducts, category, categories, page: servedPage }: ProductsClientProps) {
+    const router = useRouter();
     // Categorias y tematicas completas desde GET /category y GET /occasion. En la pagina de categoria
     // se arranca con la ya resuelta, asi el filtro muestra su nombre desde el primer render.
-    const [catalogCategories, setCatalogCategories] = useState<CatalogCategory[]>(category ? [category] : []);
+    const [catalogCategories, setCatalogCategories] = useState<CatalogCategory[]>(
+        categories.length > 0 ? categories : category ? [category] : [],
+    );
     const [catalogOccasions, setCatalogOccasions] = useState<Ocassion[]>([]);
     const catalogSectionRef = useRef<HTMLElement | null>(null);
     const requestedTypeParam = tipo;
@@ -125,7 +141,16 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
         ...(debouncedSearch !== '' ? { name: debouncedSearch } : {}),
         limit: PRODUCTS_PER_PAGE,
     };
-    const { products, isLoading, isLoadingMore, hasMore, loadMore, error } = useProducts(productFilters, initialProducts);
+    const { products, page, startPage, isLoading, isLoadingMore, hasMore, loadMore, error } = useProducts(
+        productFilters,
+        initialProducts ? { ...initialProducts, page: servedPage } : null,
+    );
+    // URL del listado actual (sin ?pagina=) para los enlaces de paginacion que rastrea Google
+    const listingQuery = new URLSearchParams({
+        ...(!category && tipo ? { tipo } : {}),
+        ...(ocasion ? { ocasion } : {}),
+    }).toString();
+    const listingPath = (category ? categoryPath(category.name) : '/producto') + (listingQuery ? `?${listingQuery}` : '');
     products.forEach((product) => {
         if (product.character) characterIdByName.current.set(product.character.name, product.character.id);
     });
@@ -147,7 +172,7 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
 
     useEffect(() => {
         getColors().then(setCatalogColors);
-        getCategories().then(setCatalogCategories);
+        if (categories.length === 0) getCategories().then(setCatalogCategories);
         getOccasions().then(setCatalogOccasions);
     }, []);
 
@@ -192,7 +217,14 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
         ? categoryOptions
         : [selectedCategory];
 
+    // La categoria vive en la URL (/producto/<slug>): cambiarla es navegar, conservando la tematica elegida
+    const occasionQuery = selectedOccasion !== null ? `?ocasion=${selectedOccasion}` : '';
+    const categoryHref = (name: string) => (name === 'Todos' ? '/producto' : categoryPath(name)) + occasionQuery;
+
     const clearFilters = () => {
+        if (selectedCategory !== 'Todos') {
+            router.push('/producto', { scroll: false });
+        }
         setSelectedCategory('Todos');
         setSelectedColor('Todos');
         setSelectedCharacter('Todos');
@@ -203,7 +235,7 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
 
     const activeFilterChips = [
         onlyPersonalized && { key: 'personalized', label: 'Personalizados', onRemove: () => setOnlyPersonalized(false) },
-        selectedCategory !== 'Todos' && { key: 'category', label: selectedCategory, onRemove: () => setSelectedCategory('Todos') },
+        selectedCategory !== 'Todos' && { key: 'category', label: selectedCategory, onRemove: () => router.push(categoryHref('Todos'), { scroll: false }) },
         selectedColor !== 'Todos' && { key: 'color', label: selectedColor, onRemove: () => setSelectedColor('Todos') },
         selectedCharacter !== 'Todos' && { key: 'character', label: selectedCharacter, onRemove: () => setSelectedCharacter('Todos') },
         selectedOccasion !== null && { key: 'occasion', label: selectedOccasionLabel, onRemove: () => setSelectedOccasion(null) },
@@ -252,17 +284,20 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
                         const isActive = selectedCategory === category;
 
                         return (
-                            <button
+                            <Link
                                 key={category}
-                                type="button"
-                                onClick={() => setSelectedCategory(category)}
+                                href={categoryHref(category)}
+                                scroll={false}
+                                prefetch={false}
+                                aria-current={isActive ? 'page' : undefined}
+                                onClick={() => setIsFilterSheetOpen(false)}
                                 className={`rounded-full border-2 px-4 py-2 text-left text-sm font-semibold transition-all ${isActive
                                     ? 'border-[#b86c45] bg-[#fff4ec] text-[#9a5428] shadow-sm'
                                     : 'border-[#f1ddce] bg-white text-[#6f5b65] hover:border-[#e7467d] hover:text-[#9f2051]'
                                     }`}
                             >
-                                {category}
-                            </button>
+                                <CategoryLinkLabel label={category} />
+                            </Link>
                         );
                     })}
                 </div>
@@ -602,7 +637,7 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
                                             badgeColor={hasGeneralCharacter ? '#8a3dc1' : '#e7467d'}
                                             metaChip={product.colors.length > 0 ? `${product.colors.length} colores` : undefined}
                                             colorDisplay="swatches"
-                                            viewHref={`/producto?tipo=${encodeURIComponent(primaryCategory)}`}
+                                            viewHref={product.category ? categoryPath(product.category.name) : '/producto'}
                                             viewLabel="Filtrar"
                                             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                                         />
@@ -611,17 +646,34 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
                             </div>
                         )}
 
-                        {!isLoading && hasMore && (
-                            <div className="flex justify-center">
-                                <button
-                                    type="button"
-                                    onClick={loadMore}
-                                    disabled={isLoadingMore}
-                                    className="rounded-full bg-main-purple px-8 py-3 text-sm font-black text-white transition hover:bg-light-pink disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                    {isLoadingMore ? 'Cargando...' : 'Mostrar más productos'}
-                                </button>
-                            </div>
+                        {/* Enlaces reales ?pagina=<n> para que Google recorra todo el listado. Con JavaScript,
+                            "Mostrar mas" agrega los productos sin salir de la pagina (como antes). */}
+                        {!isLoading && (hasMore || startPage > 1) && (
+                            <nav aria-label="Paginación del catálogo" className="flex flex-col items-center gap-3">
+                                {hasMore && (
+                                    <a
+                                        href={withPage(listingPath, page + 1)}
+                                        onClick={(event) => {
+                                            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                                            event.preventDefault();
+                                            if (!isLoadingMore) loadMore();
+                                        }}
+                                        aria-disabled={isLoadingMore}
+                                        className={`rounded-full bg-main-purple px-8 py-3 text-sm font-black text-white transition hover:bg-light-pink ${isLoadingMore ? 'cursor-not-allowed opacity-60' : ''}`}
+                                    >
+                                        {isLoadingMore ? 'Cargando...' : 'Mostrar más productos'}
+                                    </a>
+                                )}
+                                {startPage > 1 && (
+                                    <Link
+                                        href={withPage(listingPath, startPage - 1)}
+                                        prefetch={false}
+                                        className="text-sm font-bold text-[#8a3dc1] transition-colors hover:text-[#e7467d]"
+                                    >
+                                        Ver productos anteriores
+                                    </Link>
+                                )}
+                            </nav>
                         )}
 
                         {!isLoading && filteredProducts.length === 0 && (
