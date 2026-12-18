@@ -220,6 +220,16 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
     const occasionQuery = selectedOccasion !== null ? `?ocasion=${selectedOccasion}` : '';
     const categoryHref = (name: string) => (name === 'Todos' ? '/producto' : categoryPath(name)) + occasionQuery;
 
+    const showMobileResults = () => {
+        if (!isFilterSheetOpen || window.matchMedia('(min-width: 64rem)').matches) return;
+
+        setIsFilterSheetOpen(false);
+        catalogSectionRef.current?.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+            block: 'start',
+        });
+    };
+
     const clearFilters = () => {
         if (selectedCategory !== 'Todos') {
             router.push('/producto', { scroll: false });
@@ -289,7 +299,7 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
                                 scroll={false}
                                 prefetch={false}
                                 aria-current={isActive ? 'page' : undefined}
-                                onClick={() => setIsFilterSheetOpen(false)}
+                                onNavigate={showMobileResults}
                                 className={`rounded-full border-2 px-4 py-2 text-left text-sm font-semibold transition-all ${isActive
                                     ? 'border-[#b86c45] bg-[#fff4ec] text-[#9a5428] shadow-sm'
                                     : 'border-[#f1ddce] bg-white text-[#6f5b65] hover:border-[#e7467d] hover:text-[#9f2051]'
@@ -728,7 +738,7 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setIsFilterSheetOpen(false)}
+                                onClick={showMobileResults}
                                 className="flex-[1.6] rounded-full bg-gradient-to-r from-[#4a1a82] to-[#6a2cb0] px-4 py-3 text-base font-bold text-white"
                             >
                                 Ver productos
