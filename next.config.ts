@@ -16,8 +16,8 @@ function getApiOrigin() {
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ''}`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data: blob: https://oxgbvjgfnomvclsrtoma.supabase.co https://www.googletagmanager.com https://*.google-analytics.com",
   `connect-src 'self' ${getApiOrigin()} https://vitals.vercel-insights.com https://va.vercel-scripts.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com`.trim(),
   "frame-src https://www.google.com",
@@ -37,7 +37,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Incluye los estilos de Tailwind en el HTML inicial para evitar solicitudes bloqueantes.
+  experimental: { inlineCss: true },
   reactCompiler: true,
   // Evita que `next dev` cree/actualice AGENTS.md al detectar un agente de IA
   agentRules: false,
@@ -49,6 +50,9 @@ const nextConfig: NextConfig = {
     return [{ source: '/home', destination: '/', permanent: true }];
   },
   images: {
+    // Tamaños intermedios para las tarjetas y el carrusel en pantallas de alta densidad.
+    imageSizes: [32, 48, 64, 96, 128, 256, 320, 384, 512],
+    qualities: [65, 75],
     remotePatterns: [
       {
         protocol: 'https',

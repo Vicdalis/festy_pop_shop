@@ -1,0 +1,12 @@
+@media (prefers-reduced-motion: no-preference) {
+    .card {
+        animation: card-enter 400ms ease-out backwards;
+    }
+}
+
+@keyframes card-enter {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+}

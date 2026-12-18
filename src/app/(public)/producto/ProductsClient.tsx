@@ -4,7 +4,6 @@ import Image from 'next/image';
 import Link, { useLinkStatus } from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Brush, Cake, ChevronDown, Filter, Palette, Search, Sparkles, Star, Tag, X } from 'lucide-react';
 import Title from '@/components/ui/title';
 import ProductCard from '@/components/products/product-card';
@@ -478,12 +477,7 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
                             )}
                         </div>
 
-                        <motion.div
-                            initial={{ opacity: 0, y: 24 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5 }}
-                            className="relative hidden lg:block"
-                        >
+                        <div className="relative hidden lg:block">
                             <div className="absolute -left-4 top-8 h-24 w-24 rounded-2xl bg-[#ffcad8] rotate-12" ></div>
                             <div className="absolute -right-3 bottom-8 h-28 w-28 rounded-full bg-[#ffd78d]" ></div>
                             <div className="relative overflow-hidden rounded-2xl border border-white/60 bg-white/70 p-3 shadow-[0_25px_80px_rgba(231,70,125,0.14)] backdrop-blur">
@@ -494,7 +488,7 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
                                             alt="Decoracion de Kuromi"
                                             fill
                                             className="object-cover"
-                                            sizes="(max-width: 768px) 100vw, 30vw"
+                                            sizes="(min-width: 80rem) 236px, calc(21.25vw - 36px)"
                                         />
                                     </div>
                                     <div className="grid gap-3">
@@ -504,7 +498,7 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
                                                 alt="Piñata de Frozen"
                                                 fill
                                                 className="object-cover"
-                                                sizes="(max-width: 768px) 100vw, 20vw"
+                                                sizes="(min-width: 80rem) 236px, calc(21.25vw - 36px)"
                                             />
                                         </div>
                                         <div className="relative min-h-[140px] overflow-hidden rounded-2xl">
@@ -513,13 +507,13 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
                                                 alt="Piñata colorida de My Little Pony"
                                                 fill
                                                 className="object-cover"
-                                                sizes="(max-width: 768px) 100vw, 20vw"
+                                                sizes="(min-width: 80rem) 236px, calc(21.25vw - 36px)"
                                             />
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </motion.div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -639,7 +633,7 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
                                             colorDisplay="swatches"
                                             viewHref={product.category ? categoryPath(product.category.name) : '/producto'}
                                             viewLabel="Filtrar"
-                                            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                                            sizes="(min-width: 80rem) 280px, (min-width: 64rem) calc(50vw - 208px), (min-width: 48rem) calc(50vw - 32px), calc(50vw - 26px)"
                                         />
                                     );
                                 })}

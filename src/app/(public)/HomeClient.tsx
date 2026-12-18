@@ -8,7 +8,7 @@ import Button from "@/components/ui/button";
 import { OCCASIONS, OCCASION_ART } from "@/components/lib/data";
 import ContactUsBanner from "@/components/banners/contactus-banner";
 import Title from "@/components/ui/title";
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
 import PetBanner from "@/components/banners/pet-banner";
 import ProductBannerComponent from "@/components/banners/product-banner";
 import { categoryPath } from "@/lib/categories/service";
@@ -19,6 +19,15 @@ import Subtitle from "@/components/ui/subtitle";
 import ProductCard from "@/components/products/product-card";
 import { mockOcassions } from "@/lib/ocassions/mock-ocassions";
 import { useProducts, type InitialProducts } from "@/store/hooks/use-products";
+
+const { props: storePhoto } = getImageProps({
+  src: "/shop/Tienda.jpg",
+  alt: "Piñatería FestyPOP en La Hoyada, Caracas",
+  width: 380,
+  height: 320,
+  sizes: "380px",
+  loading: "eager",
+});
 
 const FEATURED_CATEGORY_FILTERS = [
   "Todo",
@@ -99,7 +108,7 @@ export default function HomeClient({ initialProducts }: HomeClientProps) {
   useEffect(() => {
     const canvas = confettiCanvasRef.current;
 
-    if (!canvas) {
+    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
 
@@ -169,10 +178,16 @@ export default function HomeClient({ initialProducts }: HomeClientProps) {
       }
     };
 
-    animationFrameId = window.requestAnimationFrame(animate);
-    window.addEventListener("resize", resizeCanvas);
+    const start = () => {
+      animationFrameId = window.requestAnimationFrame(animate);
+      window.addEventListener("resize", resizeCanvas);
+    };
+
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
 
     return () => {
+      window.removeEventListener("load", start);
       window.cancelAnimationFrame(animationFrameId);
       window.removeEventListener("resize", resizeCanvas);
       context.clearRect(0, 0, canvas.width, canvas.height);
@@ -223,12 +238,7 @@ export default function HomeClient({ initialProducts }: HomeClientProps) {
             </div>
 
             <div className="container-custom relative z-10 mx-auto grid min-h-[520px] max-w-7xl items-center gap-12 px-5 py-20 lg:grid-cols-[1fr_1fr] lg:px-8 lg:py-24">
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="text-center lg:text-left"
-              >
+              <div className="text-center lg:text-left">
                 <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-hero-accent px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.05em] text-[#261033]">
                   <Sparkles className="h-4 w-4" />
                   Celebraciones inolvidables con un ¡Pop!
@@ -267,26 +277,22 @@ export default function HomeClient({ initialProducts }: HomeClientProps) {
                     <p className="mt-1 text-sm text-white/65">Clientes felices</p>
                   </div>
                 </div>
-              </motion.div>
+              </div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                className="relative hidden justify-center lg:flex"
-              >
+              <div className="relative hidden justify-center lg:flex">
                 <div className="relative h-[320px] w-[380px] overflow-hidden rounded-[24px] border-[3px] border-white/15 bg-[#8a3dc1]/50 shadow-[0_20px_60px_rgba(34,8,56,0.45)]">
-                  <Image
-                    src="/shop/Tienda.jpg"
-                    alt="Piñatería FestyPOP en La Hoyada, Caracas"
-                    loading="eager"
-                    fill
-                    className="object-cover opacity-90"
-                    sizes="380px"
-                  />
+                  <picture>
+                    <source media="(min-width: 64rem)" srcSet={storePhoto.srcSet} sizes={storePhoto.sizes} />
+                    <img
+                      src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+                      alt={storePhoto.alt}
+                      fetchPriority="high"
+                      className="h-full w-full object-cover opacity-90"
+                    />
+                  </picture>
                   <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(93,21,136,0.08),rgba(93,21,136,0.28))]" />
                 </div>
-              </motion.div>
+              </div>
             </div>
           </section>
         </div>
@@ -392,7 +398,7 @@ export default function HomeClient({ initialProducts }: HomeClientProps) {
                     alt=""
                     width={512}
                     height={512}
-                    unoptimized
+                    sizes="250px"
                     className={"absolute bottom-0 left-1/2 -z-10 h-auto max-w-full -translate-x-1/2 md:w-[250px] " + OCCASION_ART[occasion].width}
                   />
                   <span className="font-semibold text-shadow-xs text-subtitles bold text-white uppercase bold">{occasion}</span>

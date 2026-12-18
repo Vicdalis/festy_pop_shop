@@ -81,7 +81,8 @@ export default function ProductSlider({
                                 alt={product.name}
                                 fill
                                 className="object-cover"
-                                sizes="(max-width: 768px) 70vw, (max-width: 1280px) 33vw, 220px"
+                                quality={65}
+                                sizes="(max-width: 639px) calc(78vw - 56px), (max-width: 767px) calc(62vw - 64px), (max-width: 1023px) 28vw, 180px"
                             />
                         </div>
                         <div className="break-words font-display text-[0.95rem] font-bold text-[#261033]">

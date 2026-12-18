@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { motion } from 'framer-motion';
+import styles from './product-card.module.css';
 import { Images, X } from 'lucide-react';
 import ProductShareButton from './product-share-button';
 import ProductDetail, { buildQuoteHref, type ProductCardItem } from './product-detail';
@@ -52,7 +52,6 @@ export default function ProductCard({
     const siteOrigin = useSiteOrigin();
     const [isQuoted, setIsQuoted] = useState(false);
     const [isGalleryOpen, setIsGalleryOpen] = useState(false);
-    const [isMounted, setIsMounted] = useState(false);
     // true mientras el popup tiene su propia entrada en el historial (/producto/<id>)
     const hasPushedUrl = useRef(false);
     const productPath = `/producto/${product.id}`;
@@ -82,10 +81,6 @@ export default function ProductCard({
             setIsQuoted(false);
         }, 1600);
     };
-
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
 
     useEffect(() => {
         if (!isGalleryOpen) {
@@ -182,12 +177,9 @@ export default function ProductCard({
     };
 
     return (
-        <motion.article
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.08 }}
-            whileHover={{ y: -6 }}
-            className="group flex flex-col h-full overflow-hidden rounded-2xl md:rounded-[28px] border border-white/70 bg-white shadow-[0_18px_45px_rgba(38,16,51,0.10)] transition-all duration-300 hover:shadow-[0_24px_55px_rgba(38,16,51,0.16)]"
+        <article
+            style={{ animationDelay: `${Math.min(index, 8) * 80}ms` }}
+            className={`${styles.card} motion-safe:hover:-translate-y-1.5 group flex flex-col h-full overflow-hidden rounded-2xl md:rounded-[28px] border border-white/70 bg-white shadow-[0_18px_45px_rgba(38,16,51,0.10)] transition-all duration-300 hover:shadow-[0_24px_55px_rgba(38,16,51,0.16)]`}
         >
             <div className="relative aspect-[0.95/1] overflow-hidden rounded-b-[24px] bg-[linear-gradient(180deg,#fff7ed_0%,#ffe7f0_100%)]">
                 <a
@@ -285,7 +277,7 @@ export default function ProductCard({
                 </div>
             </div>
 
-            {isMounted && isGalleryOpen && createPortal(
+            {isGalleryOpen && createPortal(
                 <div
                     className="fixed inset-0 z-[300] flex items-center justify-center bg-[#1a0b2e]/70 p-3 backdrop-blur-sm md:p-6"
                     onClick={closeGallery}
@@ -316,6 +308,6 @@ export default function ProductCard({
                 </div>,
                 document.body,
             )}
-        </motion.article>
+        </article>
     );
 }
