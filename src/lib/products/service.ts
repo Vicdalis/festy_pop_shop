@@ -13,6 +13,7 @@ export type ProductFilters = {
     character?: number;
     occasion?: number;
     personalized?: boolean;
+    sortAsc?: boolean;
     limit?: number;
 };
 

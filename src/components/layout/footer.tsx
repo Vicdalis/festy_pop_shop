@@ -13,6 +13,7 @@ const NAV_LINKS = [
     { to: "/", label: "Inicio" },
     { to: categoryPath("Globos"), label: "Globos" },
     { to: "/producto", label: "Catálogo" },
+    { to: "/pinatas-personalizadas", label: "Piñatas personalizadas" },
     { to: "/contacto", label: "Contacto" },
 ];
 

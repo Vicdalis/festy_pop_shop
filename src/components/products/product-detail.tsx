@@ -45,6 +45,7 @@ type ProductDetailProps = {
     badge?: string;
     badgeColor?: string;
     quoteHref?: string;
+    beforeActions?: React.ReactNode;
     // h1 en la pagina /producto/[id]; h2 en el popup del catalogo (la pagina ya tiene su h1)
     headingLevel?: 'h1' | 'h2';
 };
@@ -55,6 +56,7 @@ export default function ProductDetail({
     badge = 'Destacado',
     badgeColor = '#8a3dc1',
     quoteHref,
+    beforeActions,
     headingLevel = 'h2',
 }: ProductDetailProps) {
     const Heading = headingLevel;
@@ -296,6 +298,7 @@ export default function ProductDetail({
                 )}
 
                 <div className="mt-auto space-y-3 pt-2">
+                    {beforeActions}
                     <a
                         href={resolvedQuoteHref}
                         target="_blank"

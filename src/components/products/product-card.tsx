@@ -21,6 +21,7 @@ type ProductCardProps = {
     viewHref?: string;
     viewLabel?: string;
     quoteHref?: string;
+    beforeActions?: React.ReactNode;
 };
 
 const colorSwatchMap: Record<string, string> = {
@@ -48,6 +49,7 @@ export default function ProductCard({
     viewHref,
     viewLabel = 'Ver',
     quoteHref,
+    beforeActions,
 }: ProductCardProps) {
     const siteOrigin = useSiteOrigin();
     const [isQuoted, setIsQuoted] = useState(false);
@@ -303,6 +305,7 @@ export default function ProductCard({
                             badge={badge}
                             badgeColor={badgeColor}
                             quoteHref={resolvedQuoteHref}
+                            beforeActions={beforeActions}
                         />
                     </div>
                 </div>,

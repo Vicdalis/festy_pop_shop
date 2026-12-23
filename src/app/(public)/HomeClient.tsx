@@ -1,6 +1,7 @@
 'use client';
 
 import Link from "next/link";
+import SmoothScrollLink from "@/components/ui/smooth-scroll-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
@@ -96,14 +97,6 @@ export default function HomeClient({ initialProducts }: HomeClientProps) {
   const confettiCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const { products, isLoading } = useProducts(initialProducts.filters, initialProducts);
   const [selectedFeaturedCategory, setSelectedFeaturedCategory] = useState<string | null>(null);
-
-  const handleScrollToCustom = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    document.getElementById("personalizados")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
 
   useEffect(() => {
     const canvas = confettiCanvasRef.current;
@@ -259,13 +252,12 @@ export default function HomeClient({ initialProducts }: HomeClientProps) {
                       Ver Catálogo
                     </Button>
                   </Link>
-                  <a
+                  <SmoothScrollLink
                     href="#personalizados"
-                    onClick={handleScrollToCustom}
                     className="inline-flex items-center justify-center rounded-full border-2 border-white/30 px-7 py-3 text-base font-bold text-white transition hover:border-white hover:bg-white/10"
                   >
                     Personalizar
-                  </a>
+                  </SmoothScrollLink>
                 </div>
                 <div className="mx-auto mt-10 grid max-w-xl grid-cols-3 gap-6 border-t border-white/15 pt-8 text-left lg:mx-0">
                   <div>
