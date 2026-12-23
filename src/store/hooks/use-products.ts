@@ -36,7 +36,7 @@ export function useProducts(filters: ProductFilters = {}, initial?: InitialProdu
         lastFiltersKey.current = key;
         setPage(1);
         setStartPage(1);
-    }, [filters.name, filters.category, filters.character, filters.color, filters.limit, filters.personalized, filters.occasion]);
+    }, [filters.name, filters.category, filters.character, filters.color, filters.limit, filters.personalized, filters.sortAsc, filters.occasion]);
 
     useEffect(() => {
         let isMounted = true;
@@ -81,7 +81,7 @@ export function useProducts(filters: ProductFilters = {}, initial?: InitialProdu
         return () => {
             isMounted = false;
         };
-    }, [filters.name, filters.category, filters.character, filters.color, filters.limit, filters.page, filters.personalized, filters.occasion, page, startPage]);
+    }, [filters.name, filters.category, filters.character, filters.color, filters.limit, filters.page, filters.personalized, filters.sortAsc, filters.occasion, page, startPage]);
 
     // Productos de las paginas anteriores a la primera mostrada (ej. al entrar por ?pagina=3)
     const skipped = (startPage - 1) * (filters.limit ?? 0);

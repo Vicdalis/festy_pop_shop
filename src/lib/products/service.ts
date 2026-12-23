@@ -5,7 +5,7 @@ type ProductsApiResponse = ProductApiItem[] | { products: ProductApiItem[], pagi
 
 export type ProductFilters = {
     id?: number;
-    // Busqueda por nombre: usa POST /product/search, que solo acepta name, category, page y limit
+    // Busqueda por nombre: usa POST /product/search, que solo acepta name, category, page, limit y sortAsc
     name?: string;
     page?: number;
     category?: string | number;
@@ -124,7 +124,7 @@ async function requestProducts(filters: ProductFilters, init?: RequestInit): Pro
     const isSearch = filters.name !== undefined;
     const endpoint = [process.env.NEXT_PUBLIC_MAIN_API, process.env.NEXT_PUBLIC_GET_PRODUCTS, ...(isSearch ? ['search'] : [])].join('/');
     const body = isSearch
-        ? { name: filters.name, category: filters.category, page: filters.page, limit: filters.limit }
+        ? { name: filters.name, category: filters.category, page: filters.page, limit: filters.limit, sortAsc: filters.sortAsc }
         : filters;
 
     const response = await fetchJson<ProductsApiResponse>(endpoint, {

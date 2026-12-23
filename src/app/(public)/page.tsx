@@ -7,7 +7,8 @@ import { getProductsForServer } from '@/lib/products/service';
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const filters = {};
+  // El inicio filtra por categoría en memoria antes de mostrar los primeros nueve.
+  const filters = { sortAsc: false, page: 1, limit: 50 };
   const result = await getProductsForServer(filters, revalidate);
 
   return <HomeClient initialProducts={{ filters, result }} />;

@@ -139,6 +139,7 @@ export default function ProductsClient({ tipo, ocasion, initialProducts, categor
         ...(onlyPersonalized ? { personalized: true } : {}),
         ...(debouncedSearch !== '' ? { name: debouncedSearch } : {}),
         limit: PRODUCTS_PER_PAGE,
+        sortAsc: false,
     };
     const { products, page, startPage, isLoading, isLoadingMore, hasMore, loadMore, error } = useProducts(
         productFilters,
