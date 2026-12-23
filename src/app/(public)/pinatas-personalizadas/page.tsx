@@ -158,7 +158,7 @@ export default async function PinatasPersonalizadasPage() {
             <section className="bg-light-cream pb-16">
                 <div className="container-custom mx-auto max-w-6xl text-center">
                     <Subtitle title="A tu gusto" color="main-purple" />
-                    <Title as="h2" mainTitle="Encuentra tu estilo" subtitle="Elige una forma para cotizarla por WhatsApp." />
+                    <Title as="h2" mainTitle="Encuentra tu estilo" subtitle="Elige tu forma preferida de acuerdo a tu motivo." />
                     <div className="grid gap-8 md:grid-cols-3 md:gap-5 lg:gap-8">
                         {styles.map(({ name, detail, image, alt, description, background, accent, position, button }) => (
                             <a key={name} href={quoteLink(` ${detail}`)} target="_blank" rel="noreferrer"
@@ -201,7 +201,7 @@ export default async function PinatasPersonalizadasPage() {
                     <span className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-main-purple before:h-0.5 before:w-5 before:rounded-full before:bg-hero-accent after:h-0.5 after:w-5 after:rounded-full after:bg-hero-accent">Inspírate</span>
                     <Title as="h2" mainTitle="Ideas para tu próxima fiesta" subtitle={
                         ideas === null ? "No pudimos cargar las fotos en este momento."
-                            : ideas.length ? "Elige tu modelo favorito y pulsa «Cotizar» para escribirnos por WhatsApp."
+                            : ideas.length ? "Si quieres un modelo parecido inspírate y envíanos el modelo de referencia."
                             : "Envíanos tu idea por WhatsApp para cotizar un diseño personalizado."
                     } />
                     <div className="grid grid-cols-2 gap-2 text-left md:gap-5 lg:grid-cols-4">
