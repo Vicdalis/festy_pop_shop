@@ -32,7 +32,7 @@ export default function ContactUsBanner({ headingAs }: { headingAs?: 'h1' | 'h2'
                             </details>
                             <details className="bg-white/10 p-4 rounded-lg">
                                 <summary className="font-semibold cursor-pointer">2. ¿Con cuánto tiempo de anticipación debo hacer un pedido?</summary>
-                                <p className="mt-2 text-sm">Los pedidos deben realizar con al menos 5 días de anticipación para piñatas y 10 días de anticipación para chupeteras y figuras de anime.</p>
+                                <p className="mt-2 text-sm">Los pedidos deben realizar con al menos 7 días de anticipación para piñatas (Depende del tamaño y la figura puede demorar mas tiempo) y 15 días de anticipación para chupeteras y figuras de anime.</p>
                             </details>
 
                             <details className="bg-white/10 p-4 rounded-lg">

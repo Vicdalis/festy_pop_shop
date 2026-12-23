@@ -28,7 +28,7 @@ const NAV_LINKS = [
             label: ocassion.name,
         })),
     },
-    { to: '/#personalizados', label: 'Personalizar' },
+    { to: '/pinatas-personalizadas', label: 'Personalizar' },
 ];
 
 export default function Header() {
@@ -36,27 +36,6 @@ export default function Header() {
     const [activeDesktopDropdown, setActiveDesktopDropdown] = useState<string | null>(null);
     const [activeMobileDropdown, setActiveMobileDropdown] = useState<string | null>(null);
     const [compact, setCompact] = useState(false);
-
-    const handleScrollToCustom = (
-        event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
-        closeMobileMenu = false,
-    ) => {
-        const targetSection = document.getElementById('personalizados');
-
-        if (!targetSection) {
-            return;
-        }
-
-        event.preventDefault();
-        targetSection.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-        });
-
-        if (closeMobileMenu) {
-            setOpen(false);
-        }
-    };
 
     useEffect(() => {
         const handleScroll = () => {
@@ -117,24 +96,13 @@ export default function Header() {
                                 )}
                             </div>
                         ) : (
-                            link.label === 'Personalizar' ? (
-                                <Link
-                                    key={link.to}
-                                    href={link.to}
-                                    onClick={(event) => handleScrollToCustom(event)}
-                                    className="text-sm font-semibold text-[#f6edd8] transition-colors hover:text-[#eeca21]"
-                                >
-                                    {link.label}
-                                </Link>
-                            ) : (
-                                <Link
-                                    key={link.to}
-                                    href={link.to}
-                                    className="text-sm font-semibold text-[#f6edd8] transition-colors hover:text-[#eeca21]"
-                                >
-                                    {link.label}
-                                </Link>
-                            )
+                            <Link
+                                key={link.to}
+                                href={link.to}
+                                className="text-sm font-semibold text-[#f6edd8] transition-colors hover:text-[#eeca21]"
+                            >
+                                {link.label}
+                            </Link>
                         ),
                     )}
 
@@ -202,25 +170,14 @@ export default function Header() {
                                     )}
                                 </div>
                             ) : (
-                                link.label === 'Personalizar' ? (
-                                    <Link
-                                        key={link.to}
-                                        href={link.to}
-                                        onClick={(event) => handleScrollToCustom(event, true)}
-                                        className="text-sm font-semibold text-[#f6edd8] transition-colors hover:text-[#eeca21]"
-                                    >
-                                        {link.label}
-                                    </Link>
-                                ) : (
-                                    <Link
-                                        key={link.to}
-                                        href={link.to}
-                                        onClick={() => setOpen(false)}
-                                        className="text-sm font-semibold text-[#f6edd8] transition-colors hover:text-[#eeca21]"
-                                    >
-                                        {link.label}
-                                    </Link>
-                                )
+                                <Link
+                                    key={link.to}
+                                    href={link.to}
+                                    onClick={() => setOpen(false)}
+                                    className="text-sm font-semibold text-[#f6edd8] transition-colors hover:text-[#eeca21]"
+                                >
+                                    {link.label}
+                                </Link>
                             ),
                         )}
 

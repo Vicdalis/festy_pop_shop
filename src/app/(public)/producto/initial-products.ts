@@ -47,6 +47,7 @@ export async function getInitialProducts(categoryId: number | null, occasionId: 
         ...(categoryId !== null ? { category: categoryId } : {}),
         ...(occasionId !== null ? { occasion: occasionId } : {}),
         limit: PRODUCTS_PER_PAGE,
+        sortAsc: false,
     };
 
     try {
